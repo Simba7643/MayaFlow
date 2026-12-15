@@ -1,0 +1,312 @@
+{
+  "release": "MayaFlow 1.0.0 source delivery",
+  "verified_client_date": "2026-12-11",
+  "client_timezone": "America/Bogota",
+  "backend_main": {
+    "passed": 71,
+    "skipped": 8,
+    "failed": 0,
+    "errors": 0,
+    "duration_seconds": 41.281,
+    "started_at": "2026-12-11T19:08:45.544066-05:00",
+    "test_files": {
+      "tests.test_commercial": 20,
+      "tests.test_core_constraints": 3,
+      "tests.test_core_workflows": 21,
+      "tests.test_date_boundaries": 3,
+      "tests.test_operations_security": 24
+    },
+    "evidence": "backend.xml"
+  },
+  "backend_postgresql": {
+    "passed": 8,
+    "skipped": 0,
+    "failed": 0,
+    "errors": 0,
+    "duration_seconds": 2.07,
+    "started_at": "2026-12-11T18:55:24.970084-05:00",
+    "test_files": {
+      "tests.test_postgres_rls": 8
+    },
+    "evidence": "postgres.xml"
+  },
+  "frontend_unit": {
+    "passed": 34,
+    "failed": 0,
+    "test_files": [
+      {
+        "path": "frontend/src/test/api.test.ts",
+        "status": "passed",
+        "cases": [
+          {
+            "name": "API transport sends credentials and the CSRF token on mutations",
+            "status": "passed"
+          },
+          {
+            "name": "API transport preserves authorization errors instead of returning empty business records",
+            "status": "passed"
+          },
+          {
+            "name": "API transport turns field validation errors into readable feedback",
+            "status": "passed"
+          },
+          {
+            "name": "API transport provides a clear connection failure",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "frontend/src/test/auth.test.tsx",
+        "status": "passed",
+        "cases": [
+          {
+            "name": "Authentication forms shows field validation without submitting an invalid login",
+            "status": "passed"
+          },
+          {
+            "name": "Authentication forms requires a business name only for organization registrations",
+            "status": "passed"
+          },
+          {
+            "name": "Authentication forms supports external registration without requiring a company",
+            "status": "passed"
+          },
+          {
+            "name": "Authentication forms rejects short account passwords",
+            "status": "passed"
+          },
+          {
+            "name": "Authentication forms routes external accounts into their separate portal",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "frontend/src/test/billing.test.tsx",
+        "status": "passed",
+        "cases": [
+          {
+            "name": "Configured billing plans offers a priced Enterprise plan and makes an arbitrary null-priced plan contact-only",
+            "status": "passed"
+          },
+          {
+            "name": "Configured billing plans uses the selected billing interval to decide whether a plan needs a quote",
+            "status": "passed"
+          },
+          {
+            "name": "Pending checkout recovery shows initializing attempts and retries the exact stored selection",
+            "status": "passed"
+          },
+          {
+            "name": "Pending checkout recovery does not offer cancellation for stripe initializing without a cancellable provider session",
+            "status": "passed"
+          },
+          {
+            "name": "Pending checkout recovery does not offer cancellation for stripe pending without a cancellable provider session",
+            "status": "passed"
+          },
+          {
+            "name": "Pending checkout recovery does not offer cancellation for chapa initializing without a cancellable provider session",
+            "status": "passed"
+          },
+          {
+            "name": "Pending checkout recovery does not offer cancellation for chapa pending without a cancellable provider session",
+            "status": "passed"
+          },
+          {
+            "name": "Pending checkout recovery offers cancellation when Stripe returned a known session",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace subscription write access handles 'unexpired trial'",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace subscription write access handles 'trial ending now'",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace subscription write access handles 'expired trial'",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace subscription write access handles 'unexpired active subscription'",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace subscription write access handles 'active subscription ending now'",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace subscription write access handles 'expired active subscription with a fu…'",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace subscription write access handles 'active subscription without an end da…'",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace subscription write access handles 'canceled subscription with a future p…'",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace subscription write access handles 'inactive organization with an unexpir…'",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "frontend/src/test/components.test.tsx",
+        "status": "passed",
+        "cases": [
+          {
+            "name": "Workspace components sorts through an explicit table control and opens a selected record",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace components uses a focusable dialog and closes with Escape",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace components provides real navigation from the product menu",
+            "status": "passed"
+          },
+          {
+            "name": "Workspace components preserves date-only deadlines across timezones while localizing timestamps",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "frontend/src/test/portal.test.tsx",
+        "status": "passed",
+        "cases": [
+          {
+            "name": "Portal organization boundaries uses each organization's membership for an account registered as agent",
+            "status": "passed"
+          },
+          {
+            "name": "Portal organization boundaries uses each organization's membership for an account registered as customer",
+            "status": "passed"
+          },
+          {
+            "name": "Portal organization boundaries starts the next record module on page one",
+            "status": "passed"
+          },
+          {
+            "name": "Portal organization boundaries refreshes a saved agent profile before reopening its form",
+            "status": "passed"
+          }
+        ]
+      }
+    ]
+  },
+  "browser": {
+    "passed": 11,
+    "skipped": 0,
+    "failed": 0,
+    "flaky": 0,
+    "started_at": "2026-12-12T00:05:45.506Z",
+    "duration_seconds": 67.149,
+    "cases": [
+      {
+        "name": "public routes, pricing toggle and contact submission",
+        "status": "passed",
+        "duration_ms": 3956
+      },
+      {
+        "name": "owner creates customer, project and assigned task; board persists status",
+        "status": "passed",
+        "duration_ms": 4716
+      },
+      {
+        "name": "invoice issue, decimal total, payment record and PDF download",
+        "status": "passed",
+        "duration_ms": 3945
+      },
+      {
+        "name": "all workspace modules load without runtime or unexpected API errors",
+        "status": "passed",
+        "duration_ms": 20266
+      },
+      {
+        "name": "customer portal creates a request and cannot use internal workspace",
+        "status": "passed",
+        "duration_ms": 1672
+      },
+      {
+        "name": "agent and admin portals load their scoped modules",
+        "status": "passed",
+        "duration_ms": 8011
+      },
+      {
+        "name": "mobile navigation, dark theme and bounded page width",
+        "status": "passed",
+        "duration_ms": 2929
+      },
+      {
+        "name": "registration, delivered verification email and password recovery",
+        "status": "passed",
+        "duration_ms": 4746
+      },
+      {
+        "name": "team invitation is delivered, accepted and applies employee access",
+        "status": "passed",
+        "duration_ms": 4575
+      },
+      {
+        "name": "admin publishes a product update, public website displays it, then deletes it",
+        "status": "passed",
+        "duration_ms": 2578
+      },
+      {
+        "name": "private document upload, download and confirmed archive",
+        "status": "passed",
+        "duration_ms": 2209
+      }
+    ]
+  },
+  "total_unique_passing_cases": 124,
+  "build": {
+    "status": "passed",
+    "command": "npm run build",
+    "checks": [
+      "tsc -b",
+      "vite build"
+    ]
+  },
+  "postgresql_migrations": {
+    "status": "passed",
+    "server_version": "18.7",
+    "revision_count": 4,
+    "head": "c43b09e821f1",
+    "schema_drift": false,
+    "application_tables": 46,
+    "rls_business_tables": 26
+  },
+  "openapi": {
+    "paths": 122,
+    "operations": 174
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "node": "24.24.0",
+    "chromium": "158.0.8127.0",
+    "react": "19.3.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12",
+    "@playwright/test": "1.66.0"
+  },
+  "unexecuted_acceptance": [
+    "Docker image build and complete Compose startup",
+    "Operator DNS and TLS deployment",
+    "External SMTP and browser push delivery",
+    "Merchant eligibility and live/sandbox provider account acceptance",
+    "Live AI and news provider accounts",
+    "Operator backup restore",
+    "Independent penetration testing",
+    "Sustained production load and recovery targets"
+  ]
+}

@@ -1,0 +1,96 @@
+name: Verify MayaFlow
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: mayaflow_test
+          POSTGRES_USER: mayaflow_owner
+          POSTGRES_PASSWORD: ci-migration-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mayaflow_owner -d mayaflow_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://mayaflow_owner:ci-migration-only-password@localhost:5432/mayaflow_test
+      POSTGRES_TEST_OWNER_URL: postgresql+psycopg://mayaflow_owner:ci-migration-only-password@localhost:5432/mayaflow_test
+      POSTGRES_TEST_APP_URL: postgresql+psycopg://mayaflow_app:ci-application-only-password@localhost:5432/mayaflow_test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements.lock
+      - name: Create restricted runtime database role
+        run: sh ops/init-database.sh
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGPASSWORD: ci-migration-only-password
+          POSTGRES_DB: mayaflow_test
+          POSTGRES_USER: mayaflow_owner
+          APP_DATABASE_PASSWORD: ci-application-only-password
+      - name: Apply and verify migrations
+        working-directory: backend
+        run: alembic upgrade head && alembic check
+      - name: Verify workflows, permissions, webhooks and PostgreSQL isolation
+        working-directory: backend
+        run: pytest -q --junitxml=test-results/backend.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: backend/test-results
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/dist
+
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install -r ../backend/requirements.lock
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise real browser workflows with a disposable database
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-results
+          path: frontend/test-results

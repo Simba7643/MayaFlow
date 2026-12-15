@@ -1,0 +1,27 @@
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+pytest-of-*/
+.coverage
+htmlcov/
+data/
+backups/
+*.db
+*.sqlite*
+test-results/
+playwright-report/
+coverage/
+*.log
+*.tsbuildinfo
+.ruff_cache/
+
+# Environment secrets
+.env
+.env.*
+!.env.example

@@ -1,0 +1,2 @@
+# Exact application and test dependencies used for release verification.
+-r requirements.lock
