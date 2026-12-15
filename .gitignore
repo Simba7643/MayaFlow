@@ -25,3 +25,8 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Database backups
+*.sql
+*.dump
+*.backup
