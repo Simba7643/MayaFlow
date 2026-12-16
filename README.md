@@ -94,6 +94,7 @@ Projects/tasks share underlying records across list, board, calendar and timelin
 | Integration | Server configuration | Missing configuration |
 | --- | --- | --- |
 | Email | `SMTP_*` | Private outbox in development; startup fails in production |
+
 | Stripe | Secret key, signing secret and configured price IDs | Checkout unavailable |
 | Chapa | Merchant secret API key and webhook signing secret | Checkout unavailable; configured flow provides prepaid periods |
 | Direct Telebirr | Approved merchant adapter required | Explicitly unavailable; Chapa may expose eligible methods |
