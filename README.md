@@ -161,6 +161,7 @@ PostgreSQL tests require `POSTGRES_TEST_OWNER_URL` and `POSTGRES_TEST_APP_URL` f
 
 ## Source layout
 
+
 - `frontend/src`: reusable components, layouts, pages, auth context, typed API helpers and localization resources.
 - `frontend/public`: original brand assets, favicon and notification service worker.
 - `backend/app/routers`: modular public, authentication, workspace, commercial and operational APIs.
