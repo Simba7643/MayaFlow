@@ -21,6 +21,7 @@ Business records live in the database. The browser stores interface preferences 
 | Run backups and recovery | [Operations](docs/OPERATIONS.md) |
 | Review authentication and authorization | [Security](docs/SECURITY.md) |
 
+
 ## Quick start with Docker
 
 Install Docker Engine, Compose v2 and Python 3 to generate local secrets. From this folder:
