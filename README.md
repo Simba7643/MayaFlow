@@ -14,6 +14,7 @@ Business records live in the database. The browser stores interface preferences 
 | Review completed checks and remaining launch tasks | [Verification](docs/VERIFICATION.md), [progress](docs/PROGRESS.md) |
 | Understand services and tenancy | [Architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md) |
 | Integrate with the backend | [API guide](docs/API_GUIDE.md), [OpenAPI JSON](docs/openapi.json), running `/docs` |
+
 | Connect payments, email, AI and news | [Integrations](docs/INTEGRATIONS.md) |
 | Review subscription rules and provider acceptance | [Billing](docs/BILLING.md) |
 | Trace the original brief to implementation and boundaries | [Feature matrix](docs/FEATURE_MATRIX.md) |
