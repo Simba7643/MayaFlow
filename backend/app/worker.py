@@ -4,7 +4,8 @@ Run `python -m app.worker`; use `--once` for a single drain in local development
 PostgreSQL SKIP LOCKED permits several workers. Delivery is at-least-once; stable
 email Message-ID and database event keys minimize duplicates after a crash.
 """
-
+import urllib.request
+import urllib.error
 import argparse
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -14,8 +15,6 @@ import logging
 import os
 from pathlib import Path
 import signal
-import smtplib
-import ssl
 import time
 from sqlalchemy import select, text, or_
 from sqlalchemy.exc import IntegrityError
@@ -113,29 +112,59 @@ def deliver_email(job):
                 )
             ):
                 return  # Revocation/opt-out is honored even after the notification was queued.
+   
     message = EmailMessage()
-    message["From"] = settings.smtp_from
+    message["From"] = settings.resend_from
     message["To"] = data["to"]
     message["Subject"] = data["subject"]
     message["Message-ID"] = f"<mayaflow-{job['id']}@notifications.local>"
     message.set_content(data["body"])
-    if not settings.smtp_host:
+
+    if not settings.resend_api_key:
         if settings.production:
-            raise RuntimeError("SMTP is required in production")
+            raise RuntimeError("Resend API key is required in production")
+
         outbox = Path(settings.dev_outbox_dir)
         outbox.mkdir(parents=True, exist_ok=True, mode=0o700)
         path = outbox / (job["id"] + ".eml")
-        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as file:
+
+        with os.fdopen(
+            os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600),
+            "w"
+        ) as file:
             file.write(message.as_string())
         return
-    with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=30) as client:
-        client.ehlo()
-        if settings.smtp_starttls:
-            client.starttls(context=ssl.create_default_context())
-            client.ehlo()
-        if settings.smtp_username:
-            client.login(settings.smtp_username, settings.smtp_password)
-        client.send_message(message)
+
+    payload = {
+        "from": settings.resend_from,
+        "to": [data["to"]],
+        "subject": data["subject"],
+        "text": data["body"],
+    }
+
+    request = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {settings.resend_api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            response.read()
+    except urllib.error.HTTPError as exc:
+        error_body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(
+            f"Resend email delivery failed (HTTP {exc.code}): {error_body}"
+        ) from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(
+            f"Could not connect to Resend: {exc.reason}"
+        ) from exc
+
 
 
 def deliver_push(job):
