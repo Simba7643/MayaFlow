@@ -16,10 +16,11 @@ RUN pip install --no-cache-dir -r requirements.lock \
 COPY --chown=mayaflow:mayaflow . .
 
 RUN mkdir -p /app/data/uploads /app/data/dev-outbox \
-    && chown -R mayaflow:mayaflow /app/data
+    && chown -R mayaflow:mayaflow /app/data \
+    && chmod +x /app/start.sh
 
 USER mayaflow
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*' --no-access-log"]
+CMD ["/app/start.sh"]
