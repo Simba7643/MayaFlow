@@ -12,7 +12,10 @@ class Settings(BaseSettings):
     )
 
     environment: str = "development"
+
+    # Database settings
     database_url: str = "sqlite:///./data/mayaflow.db"
+    migration_database_url: str = ""
     redis_url: str = ""
 
     public_url: str = "http://localhost:5173"
@@ -101,6 +104,11 @@ class Settings(BaseSettings):
         if self.production:
             if not self.database_url.startswith("postgresql"):
                 raise ValueError("Production requires PostgreSQL")
+
+            if not self.migration_database_url.startswith("postgresql"):
+                raise ValueError(
+                    "Production requires MIGRATION_DATABASE_URL"
+                )
 
             if (
                 len(self.session_secret) < 32
