@@ -1,3 +1,4 @@
+
 from datetime import timedelta
 import secrets
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -379,8 +380,35 @@ def accept_invitation(
             agent = Agent(organization_id=org.id, name=user.name, email=user.email)
             db.add(agent)
         agent.user_id, agent.status = user.id, "active"
+
     invitation.accepted_at = utcnow()
     user.email_verified = True
+
+    # Notify active workspace owners when an employee accepts an invitation.
+    if member.role == "employee":
+        from ..operations import notify
+
+        db.flush()
+
+        owners = db.scalars(
+            select(Membership.user_id).where(
+                Membership.organization_id == org.id,
+                Membership.role == "owner",
+                Membership.is_active.is_(True),
+            )
+        ).all()
+
+        for owner_id in owners:
+            notify(
+                db,
+                org.id,
+                owner_id,
+                "Employee joined your workspace",
+                f"{user.name} has accepted the invitation and joined your workspace.",
+                "/workspace/notifications",
+                event_key=f"employee_joined:{invitation.id}:{owner_id}",
+            )
+
     audit(db, user.id, "invitation.accepted", org.id, "membership")
     db.commit()
     return {
