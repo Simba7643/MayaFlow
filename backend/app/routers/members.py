@@ -104,7 +104,10 @@ def list_members(
     query = (
         select(Membership, User)
         .join(User, User.id == Membership.user_id)
-        .where(Membership.organization_id == ctx.organization.id)
+        .where(
+            Membership.organization_id == ctx.organization.id,
+            Membership.is_active.is_(True),
+        )
     )
     if q:
         query = query.where(User.name.ilike(f"%{q[:200]}%") | User.email.ilike(f"%{q[:200]}%"))
@@ -213,11 +216,21 @@ def invite_member(
         .join(User, User.id == Membership.user_id)
         .where(Membership.organization_id == ctx.organization.id, User.email == email)
     )
-    if existing:
+
+    if existing and existing.is_active:
         raise HTTPException(
             409,
-            "This account is already associated with the workspace. Manage its membership instead.",
+            "This account is already an active member of the workspace.",
         )
+
+    if existing and (
+        existing.role in EXTERNAL_ROLES or body.role in EXTERNAL_ROLES
+    ) and existing.role != body.role:
+        raise HTTPException(
+            422,
+            "External portal roles cannot be converted to internal staff.",
+        )
+
     if body.customer_id:
         customer = db.scalar(
             select(Customer).where(
@@ -327,21 +340,35 @@ def accept_invitation(
     db.info["organization_id"] = org.id
     if db.bind is not None and db.bind.dialect.name == "postgresql":
         db.execute(text("SELECT set_config('app.organization_id', :org, true)"), {"org": org.id})
+
     existing = db.scalar(
         select(Membership).where(
-            Membership.organization_id == org.id, Membership.user_id == user.id
+            Membership.organization_id == org.id,
+            Membership.user_id == user.id,
         )
     )
-    if existing:
-        raise HTTPException(409, "This account already has a membership in the workspace.")
+
+    if existing and existing.is_active:
+        raise HTTPException(
+            409, "This account is already an active member of the workspace."
+        )
+
     check_seats(db, org.id, invitation.role)
-    member = Membership(
-        organization_id=org.id,
-        user_id=user.id,
-        role=invitation.role,
-        department=invitation.department,
-    )
-    db.add(member)
+
+    if existing:
+        member = existing
+        member.role = invitation.role
+        member.department = invitation.department
+        member.is_active = True
+    else:
+        member = Membership(
+            organization_id=org.id,
+            user_id=user.id,
+            role=invitation.role,
+            department=invitation.department,
+        )
+        db.add(member)
+
     if invitation.role == "customer":
         if invitation.customer_id:
             customer = db.scalar(
@@ -366,6 +393,7 @@ def accept_invitation(
                     portal_user_id=user.id,
                 )
             )
+
     if invitation.role == "agent":
         from ..models_commercial import Agent
 
